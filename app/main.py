@@ -1,4 +1,8 @@
 from fastapi import FastAPI
+from fastapi import HTTPException
+
+from app.schemas import RecipePlanRequest, RecipePlanResponse
+from app.service import build_recipe_plan
 
 app = FastAPI(
     title="Recipe AI Agent",
@@ -19,3 +23,15 @@ def root() -> dict:
 @app.get("/health", tags=["meta"])
 def health() -> dict:
     return {"status": "ok"}
+
+
+@app.post("/api/v1/recipe/plan", response_model=RecipePlanResponse, tags=["recipe"])
+def recipe_plan(payload: RecipePlanRequest) -> RecipePlanResponse:
+    """Milestone 2 endpoint:
+    Deterministically match pantry ingredients against a local recipe catalog
+    and return missing ingredients + shopping list.
+    """
+    try:
+        return build_recipe_plan(payload)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
